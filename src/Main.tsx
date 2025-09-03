@@ -14,6 +14,8 @@ function Main() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [details, setDetails] = useState("");
+  const [editId, setEditId] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   const [task, setTask] = useState<Task[]>(() => {
     const savedTasks = localStorage.getItem("tarefas");
@@ -24,7 +26,7 @@ function Main() {
     localStorage.setItem("tarefas", JSON.stringify(task));
   }, [task]);
 
-  const handleAddTarefa = () => {
+  const handleAddTask = () => {
     if (!name.trim()) return;
 
     const newTask: Task = {
@@ -39,12 +41,35 @@ function Main() {
     setDetails("");
   };
 
-  const handleVerDetalhes = (id: string) => {
+  const handleUpdateTask = () => {
+    if (!editId) return;
+
+    setTask((prev) =>
+      prev.map((tarefa) =>
+        tarefa.id === editId
+          ? { ...tarefa, name: name.trim(), details: details.trim() }
+          : tarefa
+      )
+    );
+
+    setName("");
+    setDetails("");
+    setEditId(null);
+    setIsEditing(false);
+  };
+
+  const handleSeeDetails = (id: string) => {
     navigate(`/tasks/${id}`);
   };
 
-  const handleExcluirTarefa = (id: string) => {
+  const handleDeleteTask = (id: string) => {
     setTask((prev) => prev.filter((task) => task.id !== id));
+    if (editId === id) {
+      setEditId(null);
+      setIsEditing(false);
+      setName("");
+      setDetails("");
+    }
   };
 
   const handleToggleCompleted = (id: string) => {
@@ -55,8 +80,28 @@ function Main() {
     );
   };
 
+  const handleEdit = (id: string) => {
+    const tarefaParaEditar = task.find((t) => t.id === id);
+    if (tarefaParaEditar) {
+      setName(tarefaParaEditar.name);
+      setDetails(tarefaParaEditar.details);
+      setEditId(id);
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditId(null);
+    setIsEditing(false);
+    setName("");
+    setDetails("");
+  };
+
   return (
     <div className="flex items-center justify-center flex-col h-screen w-screen bg-blue-800">
+      <div>
+        <h1 className="mt-10">Adicionar Tarefas</h1>
+      </div>
       <div
         className="flex flex-col items-center justify-center mt-10 bg-blue-900 p-8 rounded-lg max-[477px]:w-80 max-[341px]:w-64 
       max-[268px]:w-48"
@@ -64,21 +109,35 @@ function Main() {
         <input
           type="text"
           placeholder="Digite a tarefa"
-          className="bg-blue-400/50 rounded-md text-black p-1 mb-3 w-96 rounded-lg max-[477px]:w-64 max-[341px]:w-48  max-[268px]:w-40"
+          className="bg-blue-400/50 rounded-md text-black p-1 mb-3 w-96 max-[477px]:w-64 max-[341px]:w-48  max-[268px]:w-40"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           type="text"
           placeholder="Detalhes da tarefa"
-          className="bg-blue-400/50 rounded-md text-black p-1 mb-5 w-96 h-24 rounded-lg max-[477px]:w-64 max-[341px]:w-48 max-[341px]:text-sm  
+          className="bg-blue-400/50 rounded-md text-black p-1 mb-5 w-96 h-24 max-[477px]:w-64 max-[341px]:w-48 max-[341px]:text-sm  
           max-[268px]:w-40"
           value={details}
           onChange={(e) => setDetails(e.target.value)}
         />
-        <button className="hover:text-white mb-5" onClick={handleAddTarefa}>
-          Adicionar tarefa
-        </button>
+
+        <div className="flex gap-5 mb-5">
+          {isEditing ? (
+            <>
+              <button className="hover:text-white" onClick={handleUpdateTask}>
+                Salvar Edição
+              </button>
+              <button className="hover:text-white" onClick={handleCancelEdit}>
+                Cancelar
+              </button>
+            </>
+          ) : (
+            <button className="hover:text-white" onClick={handleAddTask}>
+              Adicionar tarefa
+            </button>
+          )}
+        </div>
 
         {task.map((task) => (
           <div
@@ -93,12 +152,14 @@ function Main() {
               {task.name}
             </span>
             <div className="flex gap-3">
-              <button onClick={() => handleExcluirTarefa(task.id)}>
-                {" "}
-                <img src="/bin.svg" alt="Lixeira" />
+              <button onClick={() => handleEdit(task.id)}>
+                <img src="/edit.svg" alt="Editar" />
               </button>
-              <button onClick={() => handleVerDetalhes(task.id)}>
-                <img src="/arrow.svg" alt="Ver mais" />
+              <button onClick={() => handleDeleteTask(task.id)}>
+                <img src="/bin.svg" alt="Excluir" />
+              </button>
+              <button onClick={() => handleSeeDetails(task.id)}>
+                <img src="/arrow.svg" alt="Detalhes" />
               </button>
             </div>
           </div>

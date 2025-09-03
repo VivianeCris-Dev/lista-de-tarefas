@@ -22,7 +22,7 @@ function Tasks() {
     }
   }, [id]);
 
-  const handleVoltar = () => {
+  const handleBack = () => {
     navigate("/");
   };
 
@@ -32,7 +32,7 @@ function Tasks() {
         <div className="text-center">
           <p className="text-xl mb-4">Tarefa não encontrada.</p>
           <button
-            onClick={handleVoltar}
+            onClick={handleBack}
             className="px-4 py-2 bg-blue-500 rounded hover:bg-blue-600"
           >
             Voltar
@@ -48,7 +48,7 @@ function Tasks() {
         className="flex  w-full p-5 items-center max-[477px]:w-80 max-[341px]:w-64 
       max-[268px]:w-48"
       >
-        <button onClick={handleVoltar}>
+        <button onClick={handleBack}>
           <img className="w-24" src="/arrow-left.svg" alt="Voltar" />
         </button>
         <h1 className="ml-4 text-2xl font-bold max-[268px]:text-lg">
